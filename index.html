@@ -1,0 +1,1035 @@
+"use client";
+
+import { useState, useEffect } from "react";
+
+export default function Home() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    package: "",
+    message: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [showPopup, setShowPopup] = useState(false);
+
+  useEffect(() => {
+    const sparkleContainer = document.getElementById("sparkles");
+    if (sparkleContainer) {
+      for (let i = 0; i < 90; i++) {
+        const sparkle = document.createElement("span");
+        sparkle.classList.add("sparkle");
+        sparkle.style.left = Math.random() * 100 + "vw";
+        sparkle.style.animationDuration = Math.random() * 8 + 5 + "s";
+        sparkle.style.animationDelay = Math.random() * 8 + "s";
+        sparkle.style.opacity = String(Math.random());
+        sparkle.style.width = sparkle.style.height = Math.random() * 4 + 2 + "px";
+        sparkleContainer.appendChild(sparkle);
+      }
+    }
+  }, []);
+
+  const handleOfferHover = (theme: string | null) => {
+    const offers = document.getElementById("offers");
+    if (offers) {
+      offers.classList.remove("offer-blue", "offer-gold", "offer-orange");
+      if (theme) {
+        offers.classList.add(theme);
+      }
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus("idle");
+
+    try {
+      const response = await fetch("/api/send-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        setSubmitStatus("success");
+        setFormData({ name: "", email: "", package: "", message: "" });
+      } else {
+        setSubmitStatus("error");
+      }
+    } catch {
+      setSubmitStatus("error");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <style jsx global>{`
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+          font-family: Arial, sans-serif;
+        }
+
+        :root {
+          --blue: #008cff;
+          --blue2: #00d4ff;
+          --gold: #ffd700;
+          --orange: #ff7a00;
+          --dark: #030713;
+          --white: #ffffff;
+        }
+
+        html {
+          scroll-behavior: smooth;
+        }
+
+        body {
+          background: #030713;
+          color: white;
+          overflow-x: hidden;
+        }
+
+        #sparkles {
+          position: fixed;
+          inset: 0;
+          z-index: -10;
+          background: radial-gradient(circle at 15% 20%, rgba(0, 140, 255, 0.35), transparent 35%),
+            radial-gradient(circle at 85% 75%, rgba(255, 122, 0, 0.35), transparent 35%),
+            radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.14), transparent 45%), #030713;
+        }
+
+        .sparkle {
+          position: fixed;
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background: #ffd700;
+          box-shadow: 0 0 14px #ffd700, 0 0 28px #ff7a00;
+          animation: sparkleMove linear infinite;
+          z-index: -8;
+        }
+
+        @keyframes sparkleMove {
+          0% {
+            transform: translateY(110vh) scale(0.5);
+            opacity: 0;
+          }
+          15% {
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(-20vh) scale(1.5);
+            opacity: 0;
+          }
+        }
+
+        header {
+          width: 92%;
+          margin: 20px auto;
+          padding: 18px 30px;
+          border-radius: 26px;
+          background: rgba(255, 255, 255, 0.07);
+          backdrop-filter: blur(22px);
+          border: 1px solid rgba(255, 215, 0, 0.32);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          position: sticky;
+          top: 15px;
+          z-index: 1000;
+          box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+        }
+
+        .logo {
+          font-size: 28px;
+          font-weight: 900;
+          letter-spacing: 1px;
+          background: linear-gradient(90deg, var(--blue2), var(--gold), var(--orange), var(--blue2));
+          background-size: 300%;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          animation: textFlow 4s linear infinite;
+        }
+
+        @keyframes textFlow {
+          from {
+            background-position: 0%;
+          }
+          to {
+            background-position: 300%;
+          }
+        }
+
+        nav {
+          display: flex;
+          align-items: center;
+          gap: 28px;
+        }
+
+        nav a {
+          color: white;
+          text-decoration: none;
+          font-weight: 800;
+          position: relative;
+          transition: 0.35s;
+          padding: 8px 0;
+        }
+
+        nav a::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          width: 0%;
+          height: 3px;
+          border-radius: 20px;
+          background: linear-gradient(90deg, var(--blue2), var(--gold), var(--orange));
+          transition: 0.4s;
+          box-shadow: 0 0 18px var(--gold);
+        }
+
+        nav a:hover {
+          color: var(--gold);
+          text-shadow: 0 0 20px var(--gold);
+        }
+
+        nav a:hover::after {
+          width: 100%;
+        }
+
+        .nav-cta {
+          padding: 12px 20px;
+          border-radius: 14px;
+          background: linear-gradient(135deg, var(--blue), var(--gold), var(--orange));
+          color: #050505 !important;
+          box-shadow: 0 12px 40px rgba(255, 122, 0, 0.35);
+        }
+
+        .nav-cta::after {
+          display: none;
+        }
+
+        .hero {
+          width: 92%;
+          min-height: 90vh;
+          margin: auto;
+          display: grid;
+          grid-template-columns: 1.08fr 0.92fr;
+          gap: 55px;
+          align-items: center;
+        }
+
+        .badge {
+          display: inline-block;
+          padding: 11px 20px;
+          border-radius: 50px;
+          color: #fff1a8;
+          background: rgba(255, 215, 0, 0.12);
+          border: 1px solid rgba(255, 215, 0, 0.4);
+          margin-bottom: 24px;
+          box-shadow: 0 0 45px rgba(255, 215, 0, 0.18);
+        }
+
+        .hero h1 {
+          font-size: 70px;
+          line-height: 1.04;
+          margin-bottom: 25px;
+          letter-spacing: -2px;
+        }
+
+        .hero h1 span {
+          background: linear-gradient(90deg, var(--blue2), var(--gold), var(--orange));
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+
+        .hero p {
+          color: #d7dce8;
+          font-size: 19px;
+          line-height: 1.8;
+          margin-bottom: 35px;
+          max-width: 680px;
+        }
+
+        .btn {
+          display: inline-block;
+          padding: 16px 32px;
+          border-radius: 16px;
+          border: none;
+          cursor: pointer;
+          text-decoration: none;
+          color: #080808;
+          font-weight: 900;
+          background: linear-gradient(135deg, var(--blue2), var(--gold), var(--orange), var(--blue));
+          background-size: 300%;
+          animation: buttonFlow 4s linear infinite;
+          box-shadow: 0 18px 55px rgba(255, 122, 0, 0.38);
+          transition: 0.35s;
+          position: relative;
+          overflow: hidden;
+        }
+
+        @keyframes buttonFlow {
+          0% {
+            background-position: 0%;
+          }
+          100% {
+            background-position: 300%;
+          }
+        }
+
+        .btn::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -120%;
+          width: 90%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+          transform: skewX(-20deg);
+          transition: 0.6s;
+        }
+
+        .btn:hover::before {
+          left: 140%;
+        }
+
+        .btn:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 25px 85px rgba(255, 215, 0, 0.55), 0 0 45px rgba(0, 212, 255, 0.35);
+        }
+
+        .btn:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+        }
+
+        .secondary {
+          margin-left: 14px;
+          color: white;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 215, 0, 0.35);
+        }
+
+        .hero-box {
+          padding: 30px;
+          border-radius: 36px;
+          background: rgba(255, 255, 255, 0.075);
+          backdrop-filter: blur(22px);
+          border: 1px solid rgba(255, 215, 0, 0.25);
+          box-shadow: 0 40px 110px rgba(0, 0, 0, 0.5);
+          animation: float 5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+          0%,
+          100% {
+            transform: translateY(0);
+          }
+          50% {
+            transform: translateY(-18px);
+          }
+        }
+
+        .preview-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 17px;
+        }
+
+        .preview-item {
+          min-height: 145px;
+          padding: 22px;
+          border-radius: 25px;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 215, 0, 0.18);
+          transition: 0.45s;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .preview-item::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            135deg,
+            rgba(0, 212, 255, 0.16),
+            rgba(255, 215, 0, 0.12),
+            rgba(255, 122, 0, 0.16)
+          );
+          opacity: 0;
+          transition: 0.45s;
+        }
+
+        .preview-item:hover::before {
+          opacity: 1;
+        }
+
+        .preview-item:hover {
+          transform: translateY(-10px);
+          border-color: var(--gold);
+          box-shadow: 0 25px 80px rgba(0, 212, 255, 0.28);
+        }
+
+        .preview-item h4 {
+          color: var(--gold);
+          margin-bottom: 10px;
+          position: relative;
+        }
+
+        .preview-item p {
+          color: #d7dce8;
+          font-size: 14px;
+          line-height: 1.6;
+          position: relative;
+        }
+
+        section {
+          width: 92%;
+          margin: auto;
+          padding: 95px 0;
+        }
+
+        .title {
+          text-align: center;
+          margin-bottom: 58px;
+        }
+
+        .title h2 {
+          font-size: 48px;
+          margin-bottom: 14px;
+          background: linear-gradient(90deg, var(--blue2), var(--gold), var(--orange));
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+
+        .title p {
+          color: #cbd5e1;
+          font-size: 18px;
+        }
+
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px;
+        }
+
+        .card {
+          padding: 36px;
+          border-radius: 32px;
+          background: rgba(255, 255, 255, 0.07);
+          backdrop-filter: blur(20px);
+          border: 1px solid rgba(255, 215, 0, 0.18);
+          transition: 0.45s;
+          position: relative;
+          overflow: hidden;
+          box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        .card::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            135deg,
+            rgba(0, 212, 255, 0.14),
+            rgba(255, 215, 0, 0.12),
+            rgba(255, 122, 0, 0.14)
+          );
+          opacity: 0;
+          transition: 0.45s;
+        }
+
+        .card::after {
+          content: "";
+          position: absolute;
+          width: 180px;
+          height: 180px;
+          border-radius: 50%;
+          top: -70px;
+          right: -70px;
+          background: radial-gradient(circle, rgba(255, 215, 0, 0.42), transparent 70%);
+          opacity: 0;
+          transition: 0.45s;
+        }
+
+        .card:hover::before,
+        .card:hover::after {
+          opacity: 1;
+        }
+
+        .card:hover {
+          transform: translateY(-14px);
+          border-color: var(--gold);
+          box-shadow: 0 35px 110px rgba(255, 122, 0, 0.32), 0 0 60px rgba(0, 212, 255, 0.22);
+        }
+
+        .card > * {
+          position: relative;
+          z-index: 2;
+        }
+
+        .icon {
+          font-size: 44px;
+          margin-bottom: 20px;
+          filter: drop-shadow(0 0 18px var(--gold));
+        }
+
+        .card h3 {
+          color: #fff2a8;
+          font-size: 25px;
+          margin-bottom: 15px;
+        }
+
+        .card p,
+        .card li {
+          color: #d7dce8;
+          line-height: 1.75;
+        }
+
+        .card ul {
+          margin-top: 18px;
+          padding-left: 20px;
+        }
+
+        .price {
+          font-size: 44px;
+          font-weight: 900;
+          margin: 20px 0;
+          background: linear-gradient(90deg, var(--blue2), var(--gold), var(--orange));
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+
+        #offers {
+          position: relative;
+          border-radius: 45px;
+        }
+
+        #offers::before {
+          content: "";
+          position: absolute;
+          inset: 40px -25px;
+          border-radius: 50px;
+          z-index: -1;
+          opacity: 0;
+          transition: 0.55s;
+        }
+
+        #offers.offer-blue::before {
+          opacity: 1;
+          background: radial-gradient(circle, rgba(0, 140, 255, 0.5), transparent 65%);
+        }
+
+        #offers.offer-gold::before {
+          opacity: 1;
+          background: radial-gradient(circle, rgba(255, 215, 0, 0.48), transparent 65%);
+        }
+
+        #offers.offer-orange::before {
+          opacity: 1;
+          background: radial-gradient(circle, rgba(255, 122, 0, 0.5), transparent 65%);
+        }
+
+        .offer-card:hover .price {
+          filter: drop-shadow(0 0 18px currentColor);
+        }
+
+        .offer-card.blue-hover:hover {
+          background: linear-gradient(145deg, rgba(0, 140, 255, 0.26), rgba(255, 255, 255, 0.07));
+        }
+
+        .offer-card.gold-hover:hover {
+          background: linear-gradient(145deg, rgba(255, 215, 0, 0.22), rgba(255, 255, 255, 0.07));
+        }
+
+        .offer-card.orange-hover:hover {
+          background: linear-gradient(145deg, rgba(255, 122, 0, 0.26), rgba(255, 255, 255, 0.07));
+        }
+
+        .about-box {
+          padding: 45px;
+          border-radius: 36px;
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid rgba(255, 215, 0, 0.2);
+          backdrop-filter: blur(20px);
+          line-height: 1.9;
+          color: #d7dce8;
+          box-shadow: 0 30px 100px rgba(0, 0, 0, 0.35);
+          transition: 0.45s;
+        }
+
+        .about-box:hover {
+          border-color: var(--gold);
+          box-shadow: 0 35px 120px rgba(255, 215, 0, 0.22);
+        }
+
+        .cta {
+          text-align: center;
+          padding: 90px 35px;
+          border-radius: 42px;
+          background: linear-gradient(
+            135deg,
+            rgba(0, 140, 255, 0.32),
+            rgba(255, 215, 0, 0.22),
+            rgba(255, 122, 0, 0.32)
+          );
+          border: 1px solid rgba(255, 215, 0, 0.3);
+          box-shadow: 0 45px 130px rgba(0, 140, 255, 0.24);
+          transition: 0.45s;
+        }
+
+        .cta:hover {
+          box-shadow: 0 55px 150px rgba(255, 122, 0, 0.35), 0 0 70px rgba(255, 215, 0, 0.25);
+        }
+
+        .cta h2 {
+          font-size: 48px;
+          margin-bottom: 18px;
+        }
+
+        .cta p {
+          color: #e5e7eb;
+          margin-bottom: 30px;
+          line-height: 1.7;
+        }
+
+        form {
+          max-width: 720px;
+          margin: auto;
+          padding: 34px;
+          border-radius: 32px;
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid rgba(255, 215, 0, 0.2);
+          backdrop-filter: blur(20px);
+          transition: 0.45s;
+        }
+
+        form:hover {
+          border-color: var(--gold);
+          box-shadow: 0 35px 120px rgba(0, 212, 255, 0.18);
+        }
+
+        input,
+        textarea,
+        select {
+          width: 100%;
+          padding: 17px;
+          margin: 10px 0;
+          border-radius: 16px;
+          border: 1px solid rgba(255, 215, 0, 0.18);
+          background: rgba(255, 255, 255, 0.06);
+          color: white;
+          outline: none;
+          transition: 0.35s;
+          font-size: 16px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+          border-color: var(--gold);
+          box-shadow: 0 0 32px rgba(255, 215, 0, 0.3);
+        }
+
+        option {
+          background: #050814;
+        }
+
+        .contact-info {
+          text-align: center;
+          margin-top: 25px;
+          color: #d7dce8;
+        }
+
+        .contact-info strong {
+          color: var(--gold);
+        }
+
+        footer {
+          text-align: center;
+          padding: 38px;
+          color: #94a3b8;
+          border-top: 1px solid rgba(255, 215, 0, 0.14);
+        }
+
+        #popup {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.76);
+          backdrop-filter: blur(10px);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          z-index: 99999;
+        }
+
+        .popupBox {
+          width: 90%;
+          max-width: 430px;
+          padding: 42px;
+          border-radius: 32px;
+          background: linear-gradient(
+            145deg,
+            rgba(0, 140, 255, 0.26),
+            rgba(255, 215, 0, 0.16),
+            rgba(255, 122, 0, 0.26)
+          );
+          border: 1px solid rgba(255, 215, 0, 0.35);
+          text-align: center;
+          box-shadow: 0 35px 120px rgba(0, 0, 0, 0.55);
+          animation: popupAnim 0.35s ease;
+        }
+
+        @keyframes popupAnim {
+          from {
+            transform: scale(0.82);
+            opacity: 0;
+          }
+          to {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+
+        .popupBox h2 {
+          color: var(--gold);
+          font-size: 32px;
+          margin-bottom: 15px;
+        }
+
+        .popupBox p {
+          font-size: 24px;
+          font-weight: 900;
+          margin-bottom: 25px;
+        }
+
+        .closeBtn {
+          margin-top: 18px;
+          background: transparent;
+          border: none;
+          color: #ddd;
+          cursor: pointer;
+          font-size: 16px;
+        }
+
+        .success-message {
+          background: rgba(34, 197, 94, 0.2);
+          border: 1px solid rgba(34, 197, 94, 0.5);
+          color: #22c55e;
+          padding: 15px;
+          border-radius: 12px;
+          margin-bottom: 15px;
+          text-align: center;
+        }
+
+        .error-message {
+          background: rgba(239, 68, 68, 0.2);
+          border: 1px solid rgba(239, 68, 68, 0.5);
+          color: #ef4444;
+          padding: 15px;
+          border-radius: 12px;
+          margin-bottom: 15px;
+          text-align: center;
+        }
+
+        @media (max-width: 950px) {
+          .hero,
+          .grid,
+          .preview-grid {
+            grid-template-columns: 1fr;
+          }
+
+          nav {
+            display: none;
+          }
+
+          .hero h1 {
+            font-size: 42px;
+          }
+
+          .secondary {
+            margin-left: 0;
+            margin-top: 12px;
+          }
+        }
+      `}</style>
+
+      <div id="sparkles"></div>
+
+      <header>
+        <div className="logo">SARIQ DIGITALZ</div>
+        <nav>
+          <a href="#home">Home</a>
+          <a href="#products">Products</a>
+          <a href="#offers">Packages</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+          <a href="https://wa.me/923269616084" target="_blank" rel="noopener noreferrer" className="nav-cta">
+            WhatsApp
+          </a>
+        </nav>
+      </header>
+
+      <div className="hero" id="home">
+        <div>
+          <div className="badge">Premium Digital Product Store</div>
+          <h1>
+            Elite Digital Assets By <span>SARIQ DIGITALZ</span>
+          </h1>
+          <p>
+            Premium courses, editing assets, thumbnail resources, mobile apps, PC software bundles,
+            copyright-free reels, and complete digital packs built for creators, students, freelancers,
+            and online businesses.
+          </p>
+          <a href="#offers" className="btn">
+            View Packages
+          </a>
+          <a href="#contact" className="btn secondary">
+            Contact Us
+          </a>
+        </div>
+
+        <div className="hero-box">
+          <div className="preview-grid">
+            <div className="preview-item">
+              <h4>Premium Courses</h4>
+              <p>High-value learning content for digital skills and online growth.</p>
+            </div>
+            <div className="preview-item">
+              <h4>Editing Assets</h4>
+              <p>Video editing data, reels resources, templates, and creative files.</p>
+            </div>
+            <div className="preview-item">
+              <h4>Apps & Software</h4>
+              <p>Mobile premium apps and PC software packs for daily professional use.</p>
+            </div>
+            <div className="preview-item">
+              <h4>All-in-One Bundle</h4>
+              <p>Complete digital collection for creators who want everything in one place.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="products">
+        <div className="title">
+          <h2>Premium Product Categories</h2>
+          <p>Digital products arranged for creators, editors, students, and freelancers.</p>
+        </div>
+
+        <div className="grid">
+          <div className="card">
+            <div className="icon">🎓</div>
+            <h3>Premium Courses</h3>
+            <p>
+              Skill-based digital courses for learning, growth, freelancing, editing, and online earning.
+            </p>
+          </div>
+          <div className="card">
+            <div className="icon">🎬</div>
+            <h3>Editing Resources</h3>
+            <p>
+              Video editing data, thumbnail design assets, reels content, and creative production files.
+            </p>
+          </div>
+          <div className="card">
+            <div className="icon">💻</div>
+            <h3>Apps & Software</h3>
+            <p>Mobile premium apps, PC software, and useful tools arranged in simple bundles.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="offers">
+        <div className="title">
+          <h2>SARIQ DIGITALZ Packages</h2>
+          <p>Hover on each package to see premium color interaction.</p>
+        </div>
+
+        <div className="grid">
+          <div
+            className="card offer-card blue-hover"
+            onMouseEnter={() => handleOfferHover("offer-blue")}
+            onMouseLeave={() => handleOfferHover(null)}
+          >
+            <h3>Basic Package</h3>
+            <div className="price">PKR 500</div>
+            <ul>
+              <li>100+ Premium Courses</li>
+              <li>Video Editing Data</li>
+              <li>Thumbnail Design Assets</li>
+            </ul>
+            <br />
+            <button className="btn" onClick={() => setShowPopup(true)}>
+              Buy Now
+            </button>
+          </div>
+
+          <div
+            className="card offer-card gold-hover"
+            onMouseEnter={() => handleOfferHover("offer-gold")}
+            onMouseLeave={() => handleOfferHover(null)}
+          >
+            <h3>Standard Package</h3>
+            <div className="price">PKR 1000</div>
+            <ul>
+              <li>200+ Premium Courses</li>
+              <li>Master Editing Pack</li>
+              <li>Mobile Premium Apps</li>
+              <li>PC Softwares</li>
+            </ul>
+            <br />
+            <button className="btn" onClick={() => setShowPopup(true)}>
+              Buy Now
+            </button>
+          </div>
+
+          <div
+            className="card offer-card orange-hover"
+            onMouseEnter={() => handleOfferHover("offer-orange")}
+            onMouseLeave={() => handleOfferHover(null)}
+          >
+            <h3>Premium Package</h3>
+            <div className="price">PKR 2000</div>
+            <ul>
+              <li>1000+ Premium Courses</li>
+              <li>Master Editing Pack</li>
+              <li>Mobile Premium Apps</li>
+              <li>PC Softwares</li>
+              <li>150K+ Copyright-Free Reels</li>
+              <li>All-in-One Bundle</li>
+              <li>Free Customer Support For 1 Month</li>
+            </ul>
+            <br />
+            <button className="btn" onClick={() => setShowPopup(true)}>
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="about">
+        <div className="title">
+          <h2>About SARIQ DIGITALZ</h2>
+          <p>Premium digital products for people who want ready-to-use value.</p>
+        </div>
+        <div className="about-box">
+          SARIQ DIGITALZ provides affordable and high-value digital product bundles for creators,
+          students, freelancers, editors, and business owners. Our goal is simple: give buyers useful
+          digital assets in one place so they can learn faster, edit better, create more content, and
+          save time.
+        </div>
+      </section>
+
+      <section>
+        <div className="cta">
+          <h2>Start With The Right Digital Bundle</h2>
+          <p>
+            Choose a package, contact us on WhatsApp, and get access to your selected digital product
+            bundle with proper guidance.
+          </p>
+          <a href="#offers" className="btn">
+            Choose Package
+          </a>
+        </div>
+      </section>
+
+      <section id="contact">
+        <div className="title">
+          <h2>Contact SARIQ DIGITALZ</h2>
+          <p>Need help choosing a package? Send your details.</p>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          {submitStatus === "success" && (
+            <div className="success-message">
+              Request successfully submit ho gayi! Hum jald aapko contact karenge.
+            </div>
+          )}
+          {submitStatus === "error" && (
+            <div className="error-message">
+              Kuch error ho gayi. Please WhatsApp pe contact karein.
+            </div>
+          )}
+
+          <input
+            type="text"
+            placeholder="Your Name"
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            required
+          />
+          <input
+            type="email"
+            placeholder="Email Address"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            required
+          />
+          <select
+            value={formData.package}
+            onChange={(e) => setFormData({ ...formData, package: e.target.value })}
+            required
+          >
+            <option value="">Select Package</option>
+            <option value="Basic Package - PKR 500">Basic Package - PKR 500</option>
+            <option value="Standard Package - PKR 1000">Standard Package - PKR 1000</option>
+            <option value="Premium Package - PKR 2000">Premium Package - PKR 2000</option>
+          </select>
+          <textarea
+            rows={5}
+            placeholder="Write your requirements..."
+            value={formData.message}
+            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+          ></textarea>
+          <button type="submit" className="btn" disabled={isSubmitting}>
+            {isSubmitting ? "Sending..." : "Submit Request"}
+          </button>
+        </form>
+
+        <div className="contact-info">
+          <p>
+            <strong>Email:</strong> serajmunir678@gmail.com
+          </p>
+          <p>
+            <strong>WhatsApp:</strong> +923269616084
+          </p>
+        </div>
+      </section>
+
+      <footer>© 2026 SARIQ DIGITALZ. All Rights Reserved.</footer>
+
+      {showPopup && (
+        <div id="popup">
+          <div className="popupBox">
+            <h2>Contact Me On WhatsApp</h2>
+            <p>+923269616084</p>
+            <a
+              href="https://wa.me/923269616084"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn"
+            >
+              Open WhatsApp
+            </a>
+            <button onClick={() => setShowPopup(false)} className="closeBtn">
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
